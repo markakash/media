@@ -449,6 +449,12 @@ public final class MediaCodecInfo {
             name.equals("c2.vivo.flac.decoder") && SDK_INT < Build.VERSION_CODES.S) {
       return format.pcmEncoding == C.ENCODING_PCM_16BIT;
     }
+    // c2.sec.flac.decoder plays 16-bit FLAC as a shrill high pitch (24-bit is fine): leave it to
+    // c2.android.flac.decoder.
+    if (Objects.equals(format.sampleMimeType, MimeTypes.AUDIO_FLAC) &&
+            name.equals("c2.sec.flac.decoder") && format.pcmEncoding == C.ENCODING_PCM_16BIT) {
+      return false;
+    }
     if (!Objects.equals(format.sampleMimeType, MimeTypes.AUDIO_FLAC)
         || format.pcmEncoding != C.ENCODING_PCM_32BIT) {
       // Only 32-bit FLAC is a concern at the moment, everything else can be marked supported.
